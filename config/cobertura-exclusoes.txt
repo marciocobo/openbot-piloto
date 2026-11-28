@@ -8,3 +8,4 @@ androidApp | classe | br.exemplo.piloto.android.ComposableSingletons$MainActivit
 server     | classe | br.exemplo.piloto.server.ApplicationKt*         | Ponto de entrada sem lógica: lê a configuração, roda as migrações e sobe o servidor.
 server     | classe | br.exemplo.piloto.server.PostgresItensRepositorio* | Acesso ao PostgreSQL, coberto pelo teste de integração com banco real (job separado). Exceção aprovada pelo dono do time em 28/11/2026.
 iosApp     | arquivo | PilotoApp.swift                              | Ponto de entrada sem lógica: só mostra a tela do módulo shared.
+web        | arquivo | src/app/**                                   | Páginas e layout sem lógica: o estado vem de src/itens/estado.ts, coberto por testes. As telas são verificadas pelas capturas de tela.

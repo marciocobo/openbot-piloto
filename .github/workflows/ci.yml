@@ -158,6 +158,59 @@ jobs:
             build/ios/Resultado.xcresult
           if-no-files-found: ignore
 
+  web:
+    name: Web
+    needs: mudancas
+    if: needs.mudancas.outputs.web == 'true' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Tipos
+        run: npm run lint
+      - name: Testes unitários e cobertura (mínimo 90%)
+        run: npm run test:cobertura
+      - name: Resumo da cobertura
+        if: always()
+        run: python3 ../scripts/resumo-cobertura.py web=coverage/coverage-summary.json
+      - name: Build
+        run: npm run build
+      - name: Navegador das capturas de tela
+        run: npx playwright install --with-deps chromium
+      - name: Comparar capturas de tela
+        if: env.GRAVAR != 'true'
+        run: npm run test:capturas
+      - name: Gravar referências das capturas de tela
+        if: env.GRAVAR == 'true'
+        run: npm run test:capturas -- --update-snapshots
+      - uses: actions/upload-artifact@v4
+        if: env.GRAVAR == 'true'
+        with:
+          name: referencias-web
+          path: web/testes-e2e/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web
+          path: |
+            web/.next/
+            !web/.next/cache/
+            web/playwright-report/
+            web/test-results/
+            web/coverage/
+          if-no-files-found: ignore
+
   backend:
     name: Backend com PostgreSQL
     needs: mudancas
