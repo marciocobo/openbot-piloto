@@ -1,0 +1,39 @@
+openapi: 3.1.0
+info:
+  title: API do piloto
+  version: 0.1.0
+  description: Contrato entre os apps (Android, iOS, web) e o backend. Fonte de verdade (design D7).
+paths:
+  /saude:
+    get:
+      summary: Situação da API
+      responses:
+        "200":
+          description: API no ar
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [situacao]
+                properties:
+                  situacao: { type: string, const: ok }
+  /itens:
+    get:
+      summary: Lista os itens em ordem alfabética
+      responses:
+        "200":
+          description: Itens
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Item" }
+components:
+  schemas:
+    Item:
+      type: object
+      required: [id, nome, quantidade]
+      properties:
+        id: { type: string, format: uuid }
+        nome: { type: string, minLength: 1, maxLength: 120 }
+        quantidade: { type: integer, minimum: 0 }
