@@ -2,6 +2,8 @@ name: CI
 
 # Build e testes de cada plataforma a cada push e PR (design D6, spec validacao-ci).
 # Sem segredos: nenhum job usa secrets nem publica nada.
+# Referências das capturas de tela: um commit com "[gravar-referencias]" na mensagem grava as capturas
+# em vez de compará-las e as publica no artefato "referencias-*", para serem versionadas no repositório.
 on:
   push:
   pull_request:
@@ -15,6 +17,7 @@ concurrency:
 
 env:
   GRADLE_VERSION: "8.13"
+  GRAVAR: ${{ contains(github.event.head_commit.message, '[gravar-referencias]') }}
 
 jobs:
   mudancas:
@@ -67,8 +70,17 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "${{ env.GRADLE_VERSION }}" }
-      - name: Testes unitários
-        run: gradle --no-daemon :shared:jvmTest :androidApp:testDebugUnitTest
+      - name: Testes unitários e comparação das capturas de tela
+        if: env.GRAVAR != 'true'
+        run: gradle --no-daemon :shared:jvmTest :androidApp:verifyRoborazziDebug
+      - name: Gravar referências das capturas de tela
+        if: env.GRAVAR == 'true'
+        run: gradle --no-daemon :shared:jvmTest :androidApp:recordRoborazziDebug
+      - uses: actions/upload-artifact@v4
+        if: env.GRAVAR == 'true'
+        with:
+          name: referencias-android
+          path: androidApp/src/test/screenshots/
       - name: Relatórios de cobertura
         if: always()
         run: gradle --no-daemon :shared:koverXmlReport :androidApp:koverXmlReportDebug
@@ -85,8 +97,63 @@ jobs:
           name: android
           path: |
             androidApp/build/outputs/apk/debug/*.apk
+            androidApp/build/outputs/roborazzi/
             shared/build/reports/
             androidApp/build/reports/
+          if-no-files-found: ignore
+
+  ios:
+    name: iOS
+    needs: mudancas
+    if: needs.mudancas.outputs.ios == 'true' || github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "${{ env.GRADLE_VERSION }}" }
+      - name: Framework do shared para o simulador
+        run: gradle --no-daemon :shared:linkDebugFrameworkIosSimulatorArm64
+      - name: Gerar o projeto do Xcode
+        run: |
+          brew install xcodegen
+          cd iosApp && xcodegen
+      - name: Escolher o simulador
+        id: simulador
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          dispositivos = json.load(sys.stdin)['devices']
+          iphones = [d for runtime, lista in sorted(dispositivos.items(), reverse=True) if 'iOS' in runtime for d in lista if d['name'].startswith('iPhone')]
+          print(iphones[0]['udid'])")
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          xcrun simctl list devices available | grep "$id"
+      - name: Testes e capturas de tela
+        continue-on-error: ${{ env.GRAVAR == 'true' }}
+        env:
+          TEST_RUNNER_SNAPSHOT_TESTING_RECORD: ${{ env.GRAVAR == 'true' && 'all' || 'never' }}
+        run: |
+          xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp \
+            -destination "platform=iOS Simulator,id=${{ steps.simulador.outputs.id }}" \
+            -derivedDataPath build/ios -enableCodeCoverage YES -resultBundlePath build/ios/Resultado.xcresult | tail -80
+          exit "${PIPESTATUS[0]}"
+      - uses: actions/upload-artifact@v4
+        if: env.GRAVAR == 'true'
+        with:
+          name: referencias-ios
+          path: iosApp/iosAppTests/__Snapshots__/
+      - name: Cobertura mínima de 90%
+        if: env.GRAVAR != 'true'
+        run: python3 scripts/cobertura-ios.py build/ios/Resultado.xcresult
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios
+          path: |
+            build/ios/Build/Products/Debug-iphonesimulator/iosApp.app
+            build/ios/Resultado.xcresult
           if-no-files-found: ignore
 
   backend:
