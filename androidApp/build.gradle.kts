@@ -62,8 +62,7 @@ kover {
                 }
             }
         }
-        verify {
-            rule("Cobertura de linhas dos testes unitários") { minBound(90) }
-        }
+        // Sem regra do Kover aqui: hoje o módulo só tem ponto de entrada (0 linhas medidas) e o Kover
+        // reprova 0 de 0. O CI verifica o mínimo de 90% com scripts/resumo-cobertura.py --verificar.
     }
 }

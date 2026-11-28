@@ -88,7 +88,9 @@ jobs:
         if: always()
         run: python3 scripts/resumo-cobertura.py shared=shared/build/reports/kover/report.xml androidApp=androidApp/build/reports/kover/reportDebug.xml
       - name: Cobertura mínima de 90%
-        run: gradle --no-daemon :shared:koverVerify :androidApp:koverVerifyDebug
+        run: |
+          gradle --no-daemon :shared:koverVerify
+          python3 scripts/resumo-cobertura.py --verificar androidApp=androidApp/build/reports/kover/reportDebug.xml
       - name: APK de debug
         run: gradle --no-daemon :androidApp:assembleDebug
       - uses: actions/upload-artifact@v4
