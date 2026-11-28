@@ -257,3 +257,22 @@ jobs:
           name: backend
           path: server/build/reports/
           if-no-files-found: ignore
+
+  concluido:
+    # Único check exigido pela regra da main: passa só se nenhum job falhou ou foi cancelado.
+    # Jobs pulados (sem mudança no caminho) não bloqueiam.
+    name: CI concluído
+    if: always()
+    needs: [mudancas, android, ios, web, backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Resultado dos jobs
+        env:
+          RESULTADOS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "Resultados: $RESULTADOS"
+          if echo "$RESULTADOS" | grep -qE '"(failure|cancelled)"'; then
+            echo "::error::Algum job do CI falhou ou foi cancelado."
+            exit 1
+          fi
