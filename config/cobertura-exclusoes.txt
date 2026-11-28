@@ -1,7 +1,7 @@
 # Exclusões da medição de cobertura unitária (design D6, spec validacao-ci).
 # Só código gerado, previews/composições de interface sem lógica e pontos de entrada sem lógica.
 # Cada exclusão precisa de justificativa aprovada pelo Arquiteto.
-# Formato: modulo | pacote ou classe | padrão | justificativa
+# Formato: modulo | pacote, classe ou arquivo | padrão | justificativa
 shared     | pacote | br.exemplo.piloto.ui                          | Composições de tela sem lógica; o estado vem do ItensStore, coberto por testes. As telas são verificadas pelas capturas de tela.
 androidApp | classe | br.exemplo.piloto.android.MainActivity*         | Ponto de entrada sem lógica: só monta a tela.
 androidApp | classe | br.exemplo.piloto.android.ComposableSingletons$MainActivityKt* | Código gerado pelo compilador do Compose para o MainActivity.
