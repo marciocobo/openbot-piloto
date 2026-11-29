@@ -73,11 +73,14 @@ O total só existe no estado principal. Nos outros três não há texto, element
 
 ### Erro
 
-- Aparecem: título "Itens", a mensagem "Não foi possível carregar os itens." em `texto-corpo`, `cor-texto-principal`, e `esp-16` abaixo dela o botão "Tentar de novo".
+- Aparecem: título "Itens", a mensagem "Não foi possível carregar os itens." em `texto-corpo`, `cor-texto-principal`, e `esp-16` abaixo dela o botão.
+- Texto do botão: "Tentar de novo" no Android e no iOS; "Tentar novamente" na Web.
 - Botão: fundo `cor-primaria`, texto `cor-sobre-primaria` em `texto-botao`, `altura-botao`, `raio-24`, margem lateral interna `esp-24`. Centralizado na horizontal.
+- Botão na Web: sem borda. Largura mínima de 48 px e altura mínima de 48 px (`altura-botao`); com fonte ou zoom ampliados, o botão pode crescer. Na captura de referência, mede 176 × 48 px.
+- Foco na Web: quando o botão recebe o foco pelo teclado (`:focus-visible`), aparece um contorno sólido de 2 px em `cor-primaria` (#6750A4), com 2 px de afastamento do botão.
 - Somem: total e lista.
 - Posição do bloco (mensagem e botão): no Android e no iOS, centralizado na vertical na área abaixo do título e do `esp-16`; na Web, a mensagem fica a 160 (`esp-160`) abaixo do título.
-- Ação disponível: "Tentar de novo" volta ao estado carregando e busca a lista outra vez. Se der certo e houver itens, o total aparece com os dados novos.
+- Ação disponível: o botão volta ao estado carregando e busca a lista outra vez. Se der certo e houver itens, o total aparece com os dados novos.
 
 ## Acessibilidade
 
@@ -89,13 +92,15 @@ O total só existe no estado principal. Nos outros três não há texto, element
 | Mensagem de vazio | "Nenhum item." | Depois do título. Sem mudança |
 | Blocos do carregando | Web: "Carregando itens". Android e iOS: sem rótulo | Sem mudança. Ver "Fora de escopo" |
 | Mensagem de erro | "Não foi possível carregar os itens." | Depois do título. Sem mudança |
-| Botão "Tentar de novo" | "Tentar carregar os itens de novo" | Depois da mensagem de erro. Único elemento interativo da tela. Sem mudança |
+| Botão "Tentar de novo" (Android e iOS) | "Tentar carregar os itens de novo" | Depois da mensagem de erro. Único elemento interativo da tela |
+| Botão "Tentar novamente" (Web) | "Tentar carregar os itens novamente" (`aria-label`) | Depois da mensagem de erro. Único elemento interativo da tela. Foco de teclado visível (ver "Erro") |
 
 - Ordem de leitura no estado principal: título, total, lista.
 - Ordem de foco de teclado: o título, o total e a lista não entram. No estado de erro, o botão é o único foco.
 - "Sem foco de teclado" não esconde o total do leitor de tela: a pessoa chega a ele na leitura em sequência, entre o título e a lista.
 - "Sem anúncio automático": o total não é uma região viva. Ele não é anunciado sozinho quando aparece ou quando muda.
-- Área de toque: o botão tem 48 de altura, o que atende 48 dp (Android), 44 pt (iOS) e 44 px (Web). O total não tem área de toque.
+- Área de toque: no Android e no iOS, o botão tem 48 de altura, o que atende 48 dp (Android) e 44 pt (iOS). Na Web, o alvo mede pelo menos 48 × 48 px, acima do mínimo de 44 px. O total não tem área de toque.
+- Foco na Web: o contorno #6750A4 sobre o fundo #FFFFFF tem contraste de 6,44:1 (mínimo 3:1 para elemento que não é texto). O contorno, o rótulo e o tamanho mínimo são verificados por teste no navegador (`web/testes-e2e/itens.spec.ts`); a captura de referência não mostra o botão com foco.
 - Contraste do total: #616161 sobre #FFFFFF é 6,19:1 (mínimo 4,5:1).
 - Textos visíveis e rótulos de leitura dos casos de "Texto do total" são verificados por teste de unidade. Eles não aparecem todos nas capturas.
 
@@ -107,6 +112,10 @@ O total só existe no estado principal. Nos outros três não há texto, element
 | Rolagem | Título e total ficam parados no topo; só a lista rola | A página inteira rola; título e total rolam junto com a lista |
 | Largura | Largura da tela | Conteúdo centralizado, com `largura-maxima-web` |
 | Posição das mensagens de vazio e erro | Centralizada na vertical na área de conteúdo | A 160 (`esp-160`) abaixo do título |
+| Texto do botão de erro | "Tentar de novo" | "Tentar novamente" |
+| Rótulo de leitura do botão de erro | "Tentar carregar os itens de novo" | "Tentar carregar os itens novamente" |
+| Tamanho do botão de erro | 48 de altura (`altura-botao`) | Pelo menos 48 × 48 px |
+| Foco de teclado no botão de erro | Sem contorno próprio especificado | Contorno de 2 px em #6750A4, com 2 px de afastamento, em `:focus-visible` |
 | Fontes e cores já existentes | Ver `texto-botao` e `cor-texto-principal` em `tokens.md` | Ver `texto-botao` e `cor-texto-principal` em `tokens.md` |
 
 ## Fora de escopo
@@ -117,11 +126,11 @@ O total só existe no estado principal. Nos outros três não há texto, element
 
 ## Checklist do QA
 
-Cada item vale para as capturas das três plataformas: Android, iOS e Web. Compare cada plataforma só com a própria referência; não compare imagens entre plataformas.
+Cada item vale para as capturas das três plataformas: Android, iOS e Web, salvo quando o item cita só uma. Compare cada plataforma só com a própria referência; não compare imagens entre plataformas.
 
 Capturas de referência: Android e iOS têm 1170 × 2532 px, com 3 px por dp ou pt. A Web tem 390 × 664 px, com 1 px por px CSS. Medidas na imagem têm tolerância de 1 dp, pt ou px CSS.
 
-"Referência anterior" é a captura da `main` antes desta mudança.
+"Referência anterior" é a captura da `main` antes da linha do total. No estado de erro da Web, ela já mostra o botão "Tentar novamente" da issue #8.
 
 1. Principal: o título "Itens" está na mesma posição, tamanho e cor da referência anterior.
 2. Principal: há uma linha com o texto exato "3 itens · 6 unidades" entre o título e o item "Arroz".
@@ -135,4 +144,5 @@ Capturas de referência: Android e iOS têm 1170 × 2532 px, com 3 px por dp ou 
 10. Principal: as linhas continuam em ordem "Arroz", "Café", "Feijão", com a mesma distância entre si, o mesmo alinhamento, os mesmos textos, tamanhos e cores da referência anterior.
 11. Vazio: não há total; título e "Nenhum item." estão iguais à referência anterior, nas mesmas posições.
 12. Carregando: não há total nem espaço reservado; título e três blocos estão iguais à referência anterior. O primeiro bloco começa na mesma posição (y = 204 px em Android e iOS; y = 65 px na Web).
-13. Erro: não há total; título, "Não foi possível carregar os itens." e botão "Tentar de novo" estão iguais à referência anterior, nas mesmas posições.
+13. Erro: não há total; título, "Não foi possível carregar os itens." e botão ("Tentar de novo" no Android e no iOS; "Tentar novamente" na Web) estão iguais à referência anterior da mesma plataforma, nas mesmas posições.
+14. Erro, só na Web: o botão "Tentar novamente" mede 176 de largura e 48 de altura, tem fundo #6750A4, texto #FFFFFF, cantos totalmente arredondados, está centralizado na horizontal e aparece sem contorno de foco.

@@ -12,7 +12,7 @@ O app usa só o tema claro. **O tema escuro está apenas documentado**: nenhuma 
 | `cor-texto-principal` | #1D1B20 no Android; #1C1B1F no iOS e na Web | #E6E0E9 | Título, nome do item, mensagem de erro |
 | `cor-texto-secundario` | #616161 | #BDBDBD | Total, quantidade do item, mensagem de vazio |
 | `cor-esqueleto` | #E0E0E0 | #36343B | Blocos do estado carregando |
-| `cor-primaria` | #6750A4 | #D0BCFF | Fundo do botão |
+| `cor-primaria` | #6750A4 | #D0BCFF | Fundo do botão; contorno de foco do botão na Web |
 | `cor-sobre-primaria` | #FFFFFF | #381E72 | Texto do botão |
 
 Os dois valores de `cor-texto-principal` registram o que o código atual já mostra.
@@ -64,5 +64,5 @@ Espaçamento entre letras: no Android e no iOS, o do estilo Compose indicado; na
 | Token | Valor (dp / pt / px) | Uso |
 |---|---|---|
 | `altura-linha-item` | 56 | Linha da lista e bloco do esqueleto |
-| `altura-botao` | 48 | Botão |
+| `altura-botao` | 48 | Altura do botão; na Web, altura mínima |
 | `largura-maxima-web` | 480 | Largura máxima do conteúdo na Web, sem contar a margem da tela |
