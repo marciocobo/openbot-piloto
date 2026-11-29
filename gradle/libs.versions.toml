@@ -12,6 +12,8 @@ flyway = "11.3.1"
 postgresql = "42.7.5"
 roborazzi = "1.40.1"
 robolectric = "4.14.1"
+# android-all do SDK das capturas (34). Atualize junto com a versão do Robolectric ou o @Config dos testes.
+robolectric-android-all = "14-robolectric-10818077-i7"
 compose-jetpack = "1.8.0"
 junit = "4.13.2"
 androidx-test-ext = "1.2.1"
@@ -39,6 +41,7 @@ roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = 
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
 roborazzi-junit-rule = { module = "io.github.takahirom.roborazzi:roborazzi-junit-rule", version.ref = "roborazzi" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+robolectric-android-all = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectric-android-all" }
 compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "compose-jetpack" }
 compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "compose-jetpack" }
 junit = { module = "junit:junit", version.ref = "junit" }
