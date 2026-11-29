@@ -31,7 +31,7 @@ Contraste (calculado pelos valores hex):
 
 ## Tipografia
 
-Android e iOS usam a tela Compose compartilhada e a fonte padrão do Compose em cada plataforma. A Web usa `system-ui, sans-serif`. O desenho das letras e a largura do texto podem variar entre plataformas.
+Android e iOS usam a tela Compose compartilhada e a fonte padrão do Compose em cada plataforma. A Web usa `system-ui, sans-serif`, exceto no texto do botão, que usa a fonte padrão de botão do navegador (o código atual não herda a fonte da página). O desenho das letras e a largura do texto podem variar entre plataformas.
 
 | Token | Tamanho (sp / pt / px) | Peso | Altura de linha | Compose | Web |
 |---|---|---|---|---|---|
