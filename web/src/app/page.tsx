@@ -30,10 +30,10 @@ export default function Pagina() {
           <p>Não foi possível carregar os itens.</p>
           <button
             onClick={carregar}
-            aria-label="Tentar carregar os itens de novo"
-            style={{ height: 48, padding: "0 24px", borderRadius: 24, border: 0, background: "#6750a4", color: "#fff", fontSize: 16 }}
+            aria-label="Tentar carregar os itens novamente"
+            className="botao-tentar-novamente"
           >
-            Tentar de novo
+            Tentar novamente
           </button>
         </div>
       )}

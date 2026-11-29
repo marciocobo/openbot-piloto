@@ -39,6 +39,28 @@ test("carregando", async ({ page }) => {
 test("erro", async ({ page }) => {
   await simularApi(page, "erro");
   await page.goto("/");
-  await expect(page.getByText("Tentar de novo")).toBeVisible();
+  await expect(page.getByText("Tentar novamente")).toBeVisible();
   await expect(page).toHaveScreenshot("itens-erro.png");
+});
+
+test("erro: botão com texto, rótulo, alvo de 48 px e foco visível pelo teclado", async ({ page }) => {
+  await simularApi(page, "erro");
+  await page.goto("/");
+
+  const botao = page.getByRole("button", { name: "Tentar carregar os itens novamente", exact: true });
+  await expect(botao).toHaveText("Tentar novamente");
+  await expect(botao).toHaveAttribute("aria-label", "Tentar carregar os itens novamente");
+
+  await expect(botao).toHaveCSS("min-width", "48px");
+  await expect(botao).toHaveCSS("min-height", "48px");
+  const caixa = await botao.boundingBox();
+  expect(caixa?.width).toBeGreaterThanOrEqual(48);
+  expect(caixa?.height).toBeGreaterThanOrEqual(48);
+
+  await page.keyboard.press("Tab");
+  await expect(botao).toBeFocused();
+  await expect(botao).toHaveCSS("outline-style", "solid");
+  await expect(botao).toHaveCSS("outline-width", "2px");
+  await expect(botao).toHaveCSS("outline-color", "rgb(103, 80, 164)");
+  await expect(botao).toHaveCSS("outline-offset", "2px");
 });
