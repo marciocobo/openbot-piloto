@@ -11,9 +11,11 @@ on:
 permissions:
   contents: read
 
+# Na main cada merge precisa do próprio resultado (o QA pós-merge valida o commit de merge):
+# só as outras branches cancelam a execução anterior.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   GRADLE_VERSION: "8.13"
