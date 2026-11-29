@@ -21,11 +21,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import br.exemplo.piloto.itens.Item
 import br.exemplo.piloto.itens.ItensEstado
+import br.exemplo.piloto.itens.TotalItens
+import br.exemplo.piloto.itens.total
 
 private val CorEsqueleto = Color(0xFFE0E0E0)
 private val CorTextoSecundario = Color(0xFF616161)
@@ -37,7 +40,7 @@ fun ItensTela(estado: ItensEstado, aoTentarDeNovo: () -> Unit) {
         Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
             Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
                 Text("Itens", style = MaterialTheme.typography.headlineMedium)
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(if (estado is ItensEstado.Conteudo) 4.dp else 16.dp))
                 when (estado) {
                     ItensEstado.Carregando -> Esqueleto()
                     ItensEstado.Vazio -> Centro { Text("Nenhum item.", color = CorTextoSecundario) }
@@ -49,11 +52,25 @@ fun ItensTela(estado: ItensEstado, aoTentarDeNovo: () -> Unit) {
                             modifier = Modifier.height(48.dp).semantics { contentDescription = "Tentar carregar os itens de novo" },
                         ) { Text("Tentar de novo") }
                     }
-                    is ItensEstado.Conteudo -> Lista(estado.itens)
+                    is ItensEstado.Conteudo -> {
+                        Total(estado.itens.total())
+                        Spacer(Modifier.height(16.dp))
+                        Lista(estado.itens)
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun Total(total: TotalItens) {
+    Text(
+        total.texto,
+        modifier = Modifier.clearAndSetSemantics { contentDescription = total.rotulo },
+        style = MaterialTheme.typography.bodyMedium,
+        color = CorTextoSecundario,
+    )
 }
 
 @Composable
