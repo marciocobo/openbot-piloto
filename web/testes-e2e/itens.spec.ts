@@ -64,3 +64,93 @@ test("erro: botão com texto, rótulo, alvo de 48 px e foco visível pelo teclad
   await expect(botao).toHaveCSS("outline-color", "rgb(103, 80, 164)");
   await expect(botao).toHaveCSS("outline-offset", "2px");
 });
+
+test("principal: total entre o título e a lista, com as medidas e cores da especificação", async ({ page }) => {
+  await simularApi(page, "itens");
+  await page.goto("/");
+
+  const titulo = page.getByRole("heading", { name: "Itens" });
+  const total = page.locator("main > h1 + p");
+  await expect(total).toHaveCSS("font-size", "14px");
+  await expect(total).toHaveCSS("font-weight", "400");
+  await expect(total).toHaveCSS("line-height", "20px");
+  await expect(total).toHaveCSS("color", "rgb(97, 97, 97)");
+
+  const caixaTitulo = (await titulo.boundingBox())!;
+  const caixaTotal = (await total.boundingBox())!;
+  const caixaLista = (await page.getByRole("list").boundingBox())!;
+  expect(caixaTotal.x).toBeCloseTo(caixaTitulo.x, 0);
+  expect(caixaTotal.height).toBeCloseTo(20, 0);
+  expect(caixaTotal.y - (caixaTitulo.y + caixaTitulo.height)).toBeCloseTo(4, 0);
+  expect(caixaLista.y - (caixaTotal.y + caixaTotal.height)).toBeCloseTo(16, 0);
+});
+
+test("principal: o leitor de tela recebe o rótulo do total, entre o título e a lista, sem foco", async ({ page }) => {
+  await simularApi(page, "itens");
+  await page.goto("/");
+
+  const total = page.locator("main > h1 + p");
+  await expect(total.locator("[aria-hidden='true']")).toHaveText("3 itens · 6 unidades");
+  for (const atributo of ["aria-label", "aria-live", "role", "tabindex"]) {
+    expect(await total.getAttribute(atributo)).toBeNull();
+  }
+
+  const rotulo = total.getByText("3 itens, 6 unidades", { exact: true });
+  await expect(rotulo).not.toHaveAttribute("aria-hidden", "true");
+  await expect(rotulo).not.toHaveCSS("display", "none");
+  await expect(rotulo).toHaveCSS("visibility", "visible");
+  await expect(rotulo).toHaveCSS("position", "absolute");
+  await expect(rotulo).toHaveCSS("width", "1px");
+  await expect(rotulo).toHaveCSS("height", "1px");
+
+  // A árvore de acessibilidade deixa de fora o texto com aria-hidden.
+  await expect(page.getByRole("main")).toMatchAriaSnapshot(`
+    - heading "Itens" [level=1]
+    - paragraph: 3 itens, 6 unidades
+    - list
+  `);
+
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement?.closest("main") ?? null)).toBeNull();
+});
+
+for (const [estado, resposta, sinal] of [
+  ["vazio", "vazio", "Nenhum item."],
+  ["carregando", "pendente", "Carregando itens"],
+  ["erro", "erro", "Não foi possível carregar os itens."],
+] as const) {
+  test(`${estado}: sem total e sem espaço reservado para ele`, async ({ page }) => {
+    await simularApi(page, resposta);
+    await page.goto("/");
+    await expect(estado === "carregando" ? page.getByLabel(sinal) : page.getByText(sinal)).toBeVisible();
+
+    await expect(page.getByText(/unidades?/)).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Itens" })).toHaveCSS("margin-bottom", "16px");
+  });
+}
+
+test("erro: tentar novamente carrega sem total e depois mostra o total dos dados novos", async ({ page }) => {
+  let chamadas = 0;
+  let falhar = true;
+  let liberar = () => {};
+  const liberada = new Promise<void>((resolver) => (liberar = resolver));
+  await page.route("**/itens", async (rota) => {
+    chamadas += 1;
+    if (falhar) return rota.fulfill({ status: 500, body: "{}" });
+    await liberada;
+    return rota.fulfill({ json: [{ id: "1", nome: "Leite", quantidade: 1 }] });
+  });
+  await page.goto("/");
+  const botao = page.getByRole("button", { name: "Tentar carregar os itens novamente" });
+  await expect(botao).toBeVisible();
+  const chamadasAntes = chamadas;
+
+  falhar = false;
+  await botao.click();
+  await expect(page.getByLabel("Carregando itens")).toBeVisible();
+  await expect(page.getByText(/unidades?/)).toHaveCount(0);
+
+  liberar();
+  await expect(page.getByText("1 item · 1 unidade", { exact: true })).toBeVisible();
+  expect(chamadas).toBeGreaterThan(chamadasAntes);
+});

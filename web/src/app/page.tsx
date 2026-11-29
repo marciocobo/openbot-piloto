@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { carregarItens, textoQuantidade, type ItensEstado } from "@/itens/estado";
+import { totalDosItens } from "@/itens/total";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
@@ -13,10 +14,17 @@ export default function Pagina() {
     carregarItens(API, fetch).then(setEstado);
   }, []);
   useEffect(carregar, [carregar]);
+  const total = estado.tipo === "conteudo" ? totalDosItens(estado.itens) : null;
 
   return (
     <main style={{ padding: 16, maxWidth: 480, margin: "0 auto" }}>
-      <h1 style={{ fontSize: 28, fontWeight: 400, margin: "0 0 16px" }}>Itens</h1>
+      <h1 style={{ fontSize: 28, fontWeight: 400, margin: total ? "0 0 4px" : "0 0 16px" }}>Itens</h1>
+      {total && (
+        <p style={{ fontSize: 14, fontWeight: 400, lineHeight: "20px", color: "#616161", margin: "0 0 16px" }}>
+          <span aria-hidden="true">{total.texto}</span>
+          <span className="so-leitor-de-tela">{total.rotulo}</span>
+        </p>
+      )}
       {estado.tipo === "carregando" && (
         <div aria-label="Carregando itens" style={{ display: "grid", gap: 8 }}>
           {[0, 1, 2].map((i) => (
