@@ -9,7 +9,7 @@ import java.io.File
 
 /**
  * Os testes com Robolectric não podem baixar o android-all na hora do teste (issue #24):
- * o jar vem de uma dependência do Gradle, copiada para robolectric.dependency.dir.
+ * os jars vêm de dependências do Gradle, copiadas para robolectric.dependency.dir.
  */
 class RobolectricOfflineTest {
     @Test
@@ -18,17 +18,23 @@ class RobolectricOfflineTest {
     }
 
     @Test
-    fun jarDoSdkDasCapturasVemDaPastaPreparadaPeloGradle() {
+    fun jaresUsadosPelasCapturasVemDaPastaPreparadaPeloGradle() {
         val pasta = System.getProperty("robolectric.dependency.dir")
         assertTrue("robolectric.dependency.dir não definido", !pasta.isNullOrBlank())
 
-        // O próprio Robolectric diz qual jar o SDK exige: se a versão mudar sem atualizar o Gradle, falha aqui.
-        val sdk = DefaultSdkProvider(LegacyDependencyResolver(System.getProperties()))
-            .sdks.single { it.apiLevel == SDK_DAS_CAPTURAS }
-        val jar = sdk.jarPath.toFile()
+        // O próprio Robolectric diz quais jars exige: se a versão mudar sem atualizar o Gradle, falha aqui.
+        val sdks = DefaultSdkProvider(LegacyDependencyResolver(System.getProperties())).sdks
+        // Ele roda os testes no SDK do @Config e lê os recursos do app com o mais novo que suporta.
+        val necessarios = listOf(
+            sdks.single { it.apiLevel == SDK_DAS_CAPTURAS },
+            sdks.filter { it.isSupported }.maxBy { it.apiLevel },
+        )
 
-        assertEquals(File(pasta!!).canonicalFile, jar.parentFile.canonicalFile)
-        assertTrue("jar ausente: $jar", jar.isFile)
+        necessarios.forEach { sdk ->
+            val jar = sdk.jarPath.toFile().canonicalFile
+            assertEquals(File(pasta!!).canonicalFile, jar.parentFile)
+            assertTrue("jar ausente: $jar", jar.isFile)
+        }
     }
 
     private companion object {

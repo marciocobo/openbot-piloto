@@ -30,14 +30,20 @@ kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
 }
 
-// Jar do Android usado pelo Robolectric. Só os testes o leem, como arquivo: não entra em nenhum classpath.
-val robolectricAndroidAll: Configuration by configurations.creating {
+// Jars do Android usados pelo Robolectric. Só os testes os leem, como arquivos: não entram em nenhum classpath.
+// Uma configuração por jar: numa só, o Gradle ficaria apenas com a versão mais nova do artefato.
+fun configuracaoDeJar(nome: String): Configuration = configurations.create(nome) {
     isCanBeConsumed = false
     isTransitive = false
 }
 
+val robolectricSdk34 = configuracaoDeJar("robolectricSdk34")
+val robolectricSdk35 = configuracaoDeJar("robolectricSdk35")
+val jarsDoRobolectric = files(robolectricSdk34, robolectricSdk35)
+
 dependencies {
-    robolectricAndroidAll(libs.robolectric.android.all)
+    robolectricSdk34(libs.robolectric.android.all.sdk34)
+    robolectricSdk35(libs.robolectric.android.all.sdk35)
 
     implementation(project(":shared"))
     implementation(libs.activity.compose)
@@ -53,18 +59,18 @@ dependencies {
     debugImplementation(libs.compose.ui.test.manifest)
 }
 
-// Robolectric em modo offline (issue #24): o Gradle baixa o android-all (com cache e novas tentativas) e o
+// Robolectric em modo offline (issue #24): o Gradle baixa os jars android-all (com cache e novas tentativas) e os
 // copia para uma pasta local; durante o teste o Robolectric só lê dessa pasta, sem rede.
 val prepararRobolectric = tasks.register<Sync>("prepararRobolectric") {
-    from(robolectricAndroidAll)
+    from(jarsDoRobolectric)
     into(layout.buildDirectory.dir("robolectric-deps"))
 }
 
 tasks.withType<Test>().configureEach {
     dependsOn(prepararRobolectric)
-    // Trocar o jar invalida o resultado em cache dos testes.
-    inputs.files(robolectricAndroidAll)
-        .withPropertyName("robolectricAndroidAll")
+    // Trocar um jar invalida o resultado em cache dos testes.
+    inputs.files(jarsDoRobolectric)
+        .withPropertyName("jarsDoRobolectric")
         .withPathSensitivity(PathSensitivity.NAME_ONLY)
     systemProperty("robolectric.offline", "true")
     systemProperty(
