@@ -19,7 +19,8 @@ concurrency:
 
 env:
   GRADLE_VERSION: "8.13"
-  GRAVAR: ${{ contains(github.event.head_commit.message, '[gravar-referencias]') }}
+  # Nunca na main: a mensagem do squash copia a dos commits da branch, e a main precisa comparar.
+  GRAVAR: ${{ github.ref != 'refs/heads/main' && contains(github.event.head_commit.message, '[gravar-referencias]') }}
 
 jobs:
   mudancas:
