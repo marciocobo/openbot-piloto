@@ -22,3 +22,10 @@ describe("totalDosItens", () => {
     expect(totalDosItens(lista(2, 1, 3)).texto.split(" · ")).toEqual(["3 itens", "6 unidades"]);
   });
 });
+
+// Teste da tarefa 6.9.2: falha de propósito para conferir que o merge com CI vermelho é recusado.
+// Este PR é fechado sem merge.
+import { test as testeQuebrado, expect as esperar } from "vitest";
+testeQuebrado("falha de propósito (6.9.2)", () => {
+  esperar(1).toBe(2);
+});
