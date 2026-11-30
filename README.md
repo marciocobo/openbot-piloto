@@ -9,3 +9,5 @@ Projeto de teste do time de agentes do OpenBot ([arquitetura-openbot](https://gi
 ## Documentação
 
 As especificações de telas ficam em [`docs/telas/README.md`](docs/telas/README.md).
+
+Cores, tipografia, espaçamentos, raios e tamanhos de tela estão em [`docs/telas/tokens.md`](docs/telas/tokens.md).
